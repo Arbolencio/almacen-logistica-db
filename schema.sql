@@ -185,7 +185,7 @@ BEGIN
         WHERE d.pedido_id = pedidos.pedido_id
     )
     WHERE pedido_id IN (OLD.pedido_id, NEW.pedido_id);
-END$
+END$$
 
 -- Trigger: Recalcular total al eliminar detalle
 CREATE TRIGGER trg_calcular_total_after_delete
