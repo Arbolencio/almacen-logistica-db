@@ -173,6 +173,20 @@ BEGIN
     WHERE pedido_id = NEW.pedido_id;
 END$$
 
+-- Trigger: Recalcular el total al editar o mover un detalle
+CREATE TRIGGER trg_calcular_total_after_update
+AFTER UPDATE ON detalle_pedidos
+FOR EACH ROW
+BEGIN
+    UPDATE pedidos
+    SET total_pedido = (
+        SELECT COALESCE(SUM(d.cantidad * d.precio_unitario_historico), 0)
+        FROM detalle_pedidos AS d
+        WHERE d.pedido_id = pedidos.pedido_id
+    )
+    WHERE pedido_id IN (OLD.pedido_id, NEW.pedido_id);
+END$$
+
 -- Trigger: Recalcular total al eliminar detalle
 CREATE TRIGGER trg_calcular_total_after_delete
 AFTER DELETE ON detalle_pedidos

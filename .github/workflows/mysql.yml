@@ -1,0 +1,30 @@
+name: MySQL order totals
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  order-totals:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-test-db
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import demo schema and verify order totals
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i -e MYSQL_PWD=disposable-test-db "$MYSQL_CONTAINER" mysql -uroot < schema.sql
+          docker exec -i -e MYSQL_PWD=disposable-test-db "$MYSQL_CONTAINER" mysql -uroot < tests/totales_pedidos.sql
