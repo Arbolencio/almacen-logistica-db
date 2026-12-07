@@ -97,6 +97,8 @@ El diseño se divide en **dos bloques** para garantizar la consistencia de los d
 - MySQL 8.0+ o MariaDB 10.5+
 - Cliente MySQL o herramienta GUI (MySQL Workbench, DBeaver, etc.)
 
+> **Usa una instancia de pruebas:** `schema.sql` elimina y vuelve a crear la base de datos `almacen_logistica` si ya existe.
+
 ### Opción 1: Línea de comandos
 
 ```bash
@@ -104,11 +106,8 @@ El diseño se divide en **dos bloques** para garantizar la consistencia de los d
 git clone https://github.com/Arbolencio/almacen-logistica-db.git
 cd almacen-logistica-db
 
-# Crear la base de datos
+# Crear la base de datos y cargar los datos de ejemplo
 mysql -u root -p < schema.sql
-
-# (Opcional) Cargar datos de ejemplo
-mysql -u root -p almacen_logistica < seed.sql
 ```
 
 ### Opción 2: MySQL Workbench
@@ -118,6 +117,16 @@ mysql -u root -p almacen_logistica < seed.sql
 3. Verificar que las tablas se crearon correctamente
 
 ---
+
+### Prueba de totales de pedidos
+
+Después de importar `schema.sql` en una instancia desechable, ejecuta la prueba de regresión:
+
+```bash
+mysql -u root -p < tests/totales_pedidos.sql
+```
+
+La prueba cubre altas, cambios de cantidad y precio, movimientos entre pedidos y borrados. Si alguna comprobación falla, el cliente MySQL termina con un error. Las filas de prueba se revierten al finalizar correctamente.
 
 ## 📊 Consultas Útiles
 
